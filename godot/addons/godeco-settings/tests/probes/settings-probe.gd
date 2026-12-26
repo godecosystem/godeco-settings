@@ -4,7 +4,9 @@ extends SceneTree
 ## value validation/normalization, InputMap-generated keybinds, and per-controller isolation.
 const SETTINGS_SCRIPT: Script = preload("res://addons/godeco-settings/scripts/core/settings.gd")
 const PLUGIN_SCRIPT: Script = preload("res://addons/godeco-settings/plugin.gd")
-const CONFIG_PATH_SETTING: String = "god_settings/config_path"
+const ConfigPath = preload("res://addons/godeco-settings/scripts/core/settings-config-path.gd")
+const CONFIG_PATH_SETTING: String = "godecosystem/settings/config_path"
+const LEGACY_CONFIG_PATH_SETTING: String = "god_settings/config_path"
 const AUTOLOAD_SETTING: String = "autoload/GodecoSettings"
 const SAVE_PATH: String = "user://god-settings-probe.cfg"
 const MANUAL_SAVE_PATH: String = "user://god-settings-manual-probe.cfg"
@@ -237,6 +239,39 @@ func _run() -> void:
 	cyclic_controller.free()
 
 	var original_config_path: Variant = ProjectSettings.get_setting(CONFIG_PATH_SETTING, null)
+	var original_legacy_path: Variant = ProjectSettings.get_setting(LEGACY_CONFIG_PATH_SETTING, null)
+	ProjectSettings.set_setting(CONFIG_PATH_SETTING, null)
+	ProjectSettings.set_setting(LEGACY_CONFIG_PATH_SETTING, "res://old-settings-config.tres")
+	_check(ConfigPath.get_config_path() == "res://old-settings-config.tres", "the legacy schema path remains supported")
+	ConfigPath.register_setting()
+	_check(ProjectSettings.get_setting(CONFIG_PATH_SETTING) == "res://old-settings-config.tres", "registering the new setting preserves the legacy path")
+	ProjectSettings.set_setting(CONFIG_PATH_SETTING, "res://new-settings-config.tres")
+	_check(ConfigPath.get_config_path() == "res://new-settings-config.tres", "the new schema path takes precedence")
+	var config_fixture_path: String = "user://godeco-settings-config-path-%d.tres" % OS.get_process_id()
+	var path_section: GodecoSettingsSection = GodecoSettingsSection.new()
+	path_section.id = &"path"
+	var path_setting: GodecoBoolSetting = GodecoBoolSetting.new()
+	path_setting.id = &"enabled"
+	path_section.settings.append(path_setting)
+	var path_config: GodecoSettingsConfig = GodecoSettingsConfig.new()
+	path_config.sections.append(path_section)
+	var config_save_error: Error = ResourceSaver.save(path_config, config_fixture_path)
+	_check(config_save_error == OK, "the config-path fixture can be saved")
+	if config_save_error == OK:
+		for setting: String in [CONFIG_PATH_SETTING, LEGACY_CONFIG_PATH_SETTING]:
+			ProjectSettings.set_setting(CONFIG_PATH_SETTING, null)
+			ProjectSettings.set_setting(LEGACY_CONFIG_PATH_SETTING, null)
+			ProjectSettings.set_setting(setting, config_fixture_path)
+			var path_controller: Node = SETTINGS_SCRIPT.new()
+			root.add_child(path_controller)
+			_check(path_controller.has_setting(&"path.enabled"), "the controller loads the resource from %s" % setting)
+			path_controller.free()
+		_check(DirAccess.remove_absolute(ProjectSettings.globalize_path(config_fixture_path)) == OK, "the config-path fixture is removed")
+	ProjectSettings.set_setting(CONFIG_PATH_SETTING, "res://missing-settings-config.tres")
+	var fallback_controller: Node = SETTINGS_SCRIPT.new()
+	root.add_child(fallback_controller)
+	_check(fallback_controller.is_initialized() and fallback_controller.get_settings().is_empty(), "a missing config uses the bundled empty config")
+	fallback_controller.free()
 	ProjectSettings.set_setting(CONFIG_PATH_SETTING, 42)
 	var invalid_controller: Node = SETTINGS_SCRIPT.new()
 	root.add_child(invalid_controller)
@@ -247,12 +282,14 @@ func _run() -> void:
 	var original_autoload: Variant = ProjectSettings.get_setting(AUTOLOAD_SETTING, null)
 	ProjectSettings.set_setting(AUTOLOAD_SETTING, null)
 	ProjectSettings.set_setting(CONFIG_PATH_SETTING, "res://custom-settings-config.tres")
-	var editor_plugin: EditorPlugin = PLUGIN_SCRIPT.new()
-	editor_plugin._exit_tree()
-	_check(ProjectSettings.get_setting(CONFIG_PATH_SETTING) == "res://custom-settings-config.tres", "disabling the plugin preserves the configured schema path")
-	editor_plugin.free()
+	if Engine.is_editor_hint():
+		var editor_plugin: EditorPlugin = PLUGIN_SCRIPT.new()
+		editor_plugin._exit_tree()
+		_check(ProjectSettings.get_setting(CONFIG_PATH_SETTING) == "res://custom-settings-config.tres", "disabling the plugin preserves the configured schema path")
+		editor_plugin.free()
 	ProjectSettings.set_setting(AUTOLOAD_SETTING, original_autoload)
 	ProjectSettings.set_setting(CONFIG_PATH_SETTING, original_config_path)
+	ProjectSettings.set_setting(LEGACY_CONFIG_PATH_SETTING, original_legacy_path)
 
 	_cleanup(controller, reload_controller, manual_controller)
 	if _failures.is_empty():

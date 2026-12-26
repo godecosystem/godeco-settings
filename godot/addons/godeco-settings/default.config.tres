@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="GodecoSettingsConfig" format=3 uid="uid://bp1ym5wwolxdl"]
+
+[ext_resource type="Script" uid="uid://cr0hd4v8d2818" path="res://addons/godeco-settings/scripts/resources/settings-config.gd" id="1"]
+[ext_resource type="Script" uid="uid://cmpjb64f3nm61" path="res://addons/godeco-settings/scripts/settings/providers/settings-provider.gd" id="1_oxtal"]
+[ext_resource type="Script" uid="uid://bkyvjly576td5" path="res://addons/godeco-settings/scripts/resources/settings-section.gd" id="3_rbo2y"]
+
+[resource]
+script = ExtResource("1")

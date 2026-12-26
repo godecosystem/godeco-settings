@@ -11,8 +11,8 @@ signal initialization_finished()
 ## Emitted when a manual or automatic save fails.
 signal save_failed(error: Error)
 
-const CONFIG_PATH_SETTING: String = "god_settings/config_path"
-const DEFAULT_CONFIG_PATH: String = "res://settings_config.tres"
+const ConfigPath = preload("res://addons/godeco-settings/scripts/core/settings-config-path.gd")
+const DEFAULT_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco-settings/default.config.tres")
 
 var _settings_config: GodecoSettingsConfig
 var _config_file: ConfigFile = ConfigFile.new()
@@ -29,15 +29,21 @@ var _batch_depth: int = 0
 
 func _ready() -> void:
 	if _settings_config == null:
-		var configured_path: Variant = ProjectSettings.get_setting(CONFIG_PATH_SETTING, DEFAULT_CONFIG_PATH)
-		if not configured_path is String:
-			push_error("GodecoSettings: '%s' must be a resource path string." % CONFIG_PATH_SETTING)
+		var configured_path: Variant = ConfigPath.get_config_path()
+		if not configured_path is String or configured_path.is_empty():
+			push_error("GodecoSettings: the configured schema path must be a non-empty resource path string.")
 			_finish_initialization()
 			return
 		var config_path: String = configured_path
-		_settings_config = load(config_path) as GodecoSettingsConfig
+		if not ResourceLoader.exists(config_path):
+			push_warning("GodecoSettings: configuration not found at '%s'; using '%s'." % [
+				config_path, ConfigPath.FALLBACK_CONFIG_PATH,
+			])
+			_settings_config = DEFAULT_CONFIG
+		else:
+			_settings_config = load(config_path) as GodecoSettingsConfig
 		if _settings_config == null:
-			push_error("GodecoSettings: '%s' does not reference a GodecoSettingsConfig: %s" % [CONFIG_PATH_SETTING, config_path])
+			push_error("GodecoSettings: configuration is not a GodecoSettingsConfig: %s" % config_path)
 			_finish_initialization()
 			return
 	_initialize()

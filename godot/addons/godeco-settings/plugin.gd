@@ -4,19 +4,10 @@ extends EditorPlugin
 
 const AUTOLOAD_NAME: String = "GodecoSettings"
 const AUTOLOAD_PATH: String = "res://addons/godeco-settings/scripts/core/settings.gd"
-const CONFIG_PATH_SETTING: String = "god_settings/config_path"
-const DEFAULT_CONFIG_PATH: String = "res://settings_config.tres"
+const ConfigPath = preload("res://addons/godeco-settings/scripts/core/settings-config-path.gd")
 
 func _enter_tree() -> void:
-	if not ProjectSettings.has_setting(CONFIG_PATH_SETTING):
-		ProjectSettings.set_setting(CONFIG_PATH_SETTING, DEFAULT_CONFIG_PATH)
-	ProjectSettings.set_initial_value(CONFIG_PATH_SETTING, DEFAULT_CONFIG_PATH)
-	ProjectSettings.add_property_info({
-		"name": CONFIG_PATH_SETTING,
-		"type": TYPE_STRING,
-		"hint": PROPERTY_HINT_FILE,
-		"hint_string": "*.tres",
-	})
+	ConfigPath.register_setting()
 	if not ProjectSettings.has_setting("autoload/%s" % AUTOLOAD_NAME):
 		add_autoload_singleton(AUTOLOAD_NAME, AUTOLOAD_PATH)
 

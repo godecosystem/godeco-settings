@@ -11,19 +11,22 @@ Saved values remain available while their paths are unchanged.
 
 1. Copy `addons/godeco-settings` into the project.
 2. Enable **Godeco Settings** under **Project > Project Settings > Plugins**.
-3. Create a project-owned `GodecoSettingsConfig` resource. The default path is
-   `res://settings_config.tres`.
+3. Create a project-owned `GodecoSettingsConfig` resource at `res://godeco-settings.config.tres`.
 
-The plugin registers `god_settings/config_path` in Project Settings when another location is needed and installs the `GodecoSettings` autoload.
+The plugin registers `godecosystem/settings/config_path` in Project Settings when another location is needed and installs the `GodecoSettings` autoload.
+Existing `god_settings/config_path` values remain supported when the new setting is absent; the new setting takes precedence when both exist.
+If the configured resource is missing, the addon warns and uses its bundled `default.config.tres`, which contains no settings.
+Projects using the former default `res://settings_config.tres` should rename it or configure its existing path.
 Disabling the plugin removes its autoload but preserves the configured path.
 Disable the plugin before deleting its folder so Godot can perform that cleanup.
 Project schema files live outside the addon directory, so addon upgrades cannot overwrite them.
+For selected-scene or selected-resource exports, include the configured resource and its dependencies in the export preset.
 
 ### Upgrading from the earlier snapshot
 
 The earlier snapshot used `God`-prefixed class names and a `GodSettings` autoload.
 Update project scripts and serialized resource class names to their `Godeco` equivalents, and remove the old autoload if it remains after upgrading.
-The `god_settings/config_path` setting and existing save paths are unchanged.
+Existing `god_settings/config_path` settings remain supported, and save paths are unchanged.
 
 Configurations from the interim dictionary-based schema must be converted to the arrays described below, with IDs on the individual resources.
 Update calls that used short setting IDs to use full paths.
