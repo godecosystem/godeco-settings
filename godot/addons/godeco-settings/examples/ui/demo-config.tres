@@ -1,0 +1,170 @@
+[gd_resource type="Resource" script_class="GodSettingsConfig" format=3 uid="uid://c25gvs2al6tq8"]
+
+[ext_resource type="Script" uid="uid://cr0hd4v8d2818" path="res://addons/godeco-settings/scripts/resources/settings-config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://cmpjb64f3nm61" path="res://addons/godeco-settings/scripts/settings/providers/settings-provider.gd" id="1_t8rai"]
+[ext_resource type="Script" uid="uid://bkyvjly576td5" path="res://addons/godeco-settings/scripts/resources/settings-section.gd" id="2_section"]
+[ext_resource type="Script" uid="uid://ckbq0vhrp0k52" path="res://addons/godeco-settings/scripts/settings/base/setting.gd" id="3_setting"]
+[ext_resource type="Script" uid="uid://dn4uahgvblu8l" path="res://addons/godeco-settings/scripts/settings/base/bool-setting.gd" id="4_bool"]
+[ext_resource type="Script" uid="uid://qo7xkf14p4ol" path="res://addons/godeco-settings/scripts/settings/extensions/option-setting.gd" id="5_option"]
+[ext_resource type="Script" uid="uid://bvy8vs8xi6n8m" path="res://addons/godeco-settings/scripts/settings/extensions/keybind-setting.gd" id="6_keybind"]
+[ext_resource type="Script" uid="uid://dwgudl1o6qpyq" path="res://addons/godeco-settings/scripts/settings/integrations/audio-setting.gd" id="7_audio"]
+[ext_resource type="Script" uid="uid://dugxo7cp0jdjr" path="res://addons/godeco-settings/scripts/settings/extensions/setting-choice.gd" id="7_u5s73"]
+[ext_resource type="Script" uid="uid://30kdrkppfpi4" path="res://addons/godeco-settings/scripts/settings/integrations/fps-setting.gd" id="8_fps"]
+[ext_resource type="Script" uid="uid://b1lrihil05fgu" path="res://addons/godeco-settings/scripts/settings/integrations/fullscreen-setting.gd" id="9_fullscreen"]
+
+[sub_resource type="Resource" id="Choice_easy"]
+script = ExtResource("7_u5s73")
+id = &"easy"
+label = "Easy"
+description = "Relaxed challenge for a story-focused playthrough."
+
+[sub_resource type="Resource" id="Choice_normal"]
+script = ExtResource("7_u5s73")
+id = &"normal"
+label = "Normal"
+description = "The intended balance of challenge and progression."
+
+[sub_resource type="Resource" id="Choice_hard"]
+script = ExtResource("7_u5s73")
+id = &"hard"
+label = "Hard"
+description = "Stronger enemies and less room for mistakes."
+
+[sub_resource type="Resource" id="Option_difficulty"]
+script = ExtResource("5_option")
+choices = Array[ExtResource("7_u5s73")]([SubResource("Choice_easy"), SubResource("Choice_normal"), SubResource("Choice_hard")])
+default_value = 1
+id = &"difficulty"
+legacy_ids = PackedStringArray()
+display_name = "Difficulty"
+description = "Choose the intended challenge level. Connect to value_changed to apply this in your game."
+
+[sub_resource type="Resource" id="Bool_screen_shake"]
+script = ExtResource("4_bool")
+default_value = true
+id = &"screen_shake"
+display_name = "Screen Shake"
+description = "Allow camera shake effects. Game code decides how this value is consumed."
+
+[sub_resource type="Resource" id="Bool_tutorial_hints"]
+script = ExtResource("4_bool")
+default_value = true
+id = &"tutorial_hints"
+display_name = "Tutorial Hints"
+
+[sub_resource type="Resource" id="Section_gameplay"]
+script = ExtResource("2_section")
+id = &"gameplay"
+display_name = "Gameplay"
+description = "Game-specific values persist automatically and are consumed through the public API."
+settings = Array[ExtResource("3_setting")]([SubResource("Option_difficulty"), SubResource("Bool_screen_shake"), SubResource("Bool_tutorial_hints")])
+
+[sub_resource type="Resource" id="Resource_u5s73"]
+script = ExtResource("7_u5s73")
+id = &"windowed"
+label = "Windowed"
+
+[sub_resource type="Resource" id="Resource_a25n4"]
+script = ExtResource("7_u5s73")
+id = &"fullscreen"
+label = "Fullscreen"
+
+[sub_resource type="Resource" id="Resource_43qyg"]
+script = ExtResource("7_u5s73")
+id = &"borderless"
+label = "Borderless"
+
+[sub_resource type="Resource" id="Fullscreen_mode"]
+script = ExtResource("9_fullscreen")
+choices = Array[ExtResource("7_u5s73")]([SubResource("Resource_u5s73"), SubResource("Resource_a25n4"), SubResource("Resource_43qyg")])
+id = &"window_mode"
+legacy_ids = PackedStringArray()
+display_name = "Window Mode"
+
+[sub_resource type="Resource" id="Resource_t8rai"]
+script = ExtResource("7_u5s73")
+id = &"30"
+label = "30"
+
+[sub_resource type="Resource" id="Resource_x80ri"]
+script = ExtResource("7_u5s73")
+id = &"60"
+label = "60"
+
+[sub_resource type="Resource" id="Resource_srbyr"]
+script = ExtResource("7_u5s73")
+id = &"90"
+label = "90"
+
+[sub_resource type="Resource" id="Resource_ry1ba"]
+script = ExtResource("7_u5s73")
+id = &"120"
+label = "120"
+
+[sub_resource type="Resource" id="Resource_hr8mb"]
+script = ExtResource("7_u5s73")
+id = &"144"
+label = "144"
+
+[sub_resource type="Resource" id="Resource_e0gd4"]
+script = ExtResource("7_u5s73")
+id = &"240"
+label = "240"
+
+[sub_resource type="Resource" id="Resource_ymjxl"]
+script = ExtResource("7_u5s73")
+id = &"no_limit"
+label = "No Limit"
+
+[sub_resource type="Resource" id="FPS_limit"]
+script = ExtResource("8_fps")
+choices = Array[ExtResource("7_u5s73")]([SubResource("Resource_t8rai"), SubResource("Resource_x80ri"), SubResource("Resource_srbyr"), SubResource("Resource_ry1ba"), SubResource("Resource_hr8mb"), SubResource("Resource_e0gd4"), SubResource("Resource_ymjxl")])
+default_value = 1
+id = &"fps_limit"
+legacy_ids = PackedStringArray()
+display_name = "Frame Rate Limit"
+
+[sub_resource type="Resource" id="Section_display"]
+script = ExtResource("2_section")
+id = &"display"
+display_name = "Display"
+settings = Array[ExtResource("3_setting")]([SubResource("Fullscreen_mode"), SubResource("FPS_limit")])
+
+[sub_resource type="Resource" id="Audio_master"]
+script = ExtResource("7_audio")
+step = 0.05
+default_value = 0.8
+id = &"master_volume"
+display_name = "Master Volume"
+
+[sub_resource type="Resource" id="Section_audio"]
+script = ExtResource("2_section")
+id = &"audio"
+display_name = "Audio"
+settings = Array[ExtResource("3_setting")]([SubResource("Audio_master")])
+
+[sub_resource type="Resource" id="Keybind_left"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_move_left"
+display_name = "Move Left"
+
+[sub_resource type="Resource" id="Keybind_right"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_move_right"
+display_name = "Move Right"
+
+[sub_resource type="Resource" id="Keybind_pause"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_pause"
+display_name = "Pause"
+
+[sub_resource type="Resource" id="Section_controls"]
+script = ExtResource("2_section")
+id = &"controls"
+display_name = "Controls"
+settings = Array[ExtResource("3_setting")]([SubResource("Keybind_left"), SubResource("Keybind_right"), SubResource("Keybind_pause")])
+
+[resource]
+script = ExtResource("1_config")
+save_path = "user://god-settings-demo.cfg"
+sections = Array[ExtResource("2_section")]([SubResource("Section_gameplay"), SubResource("Section_display"), SubResource("Section_audio"), SubResource("Section_controls")])

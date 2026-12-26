@@ -1,0 +1,32 @@
+extends Control
+
+const SETTINGS_SCRIPT: Script = preload("res://addons/godeco-settings/scripts/core/settings.gd")
+const SHOWCASE_CONFIG: GodSettingsConfig = preload("res://addons/godeco-settings/examples/ui/showcase/showcase-config.tres")
+const SHOWCASE_ACTION: StringName = &"god_settings_showcase_action"
+
+var _created_action: bool = false
+var _controller: Node
+
+func _ready() -> void:
+	if not InputMap.has_action(SHOWCASE_ACTION):
+		InputMap.add_action(SHOWCASE_ACTION)
+		var event: InputEventKey = InputEventKey.new()
+		event.physical_keycode = KEY_SPACE
+		InputMap.action_add_event(SHOWCASE_ACTION, event)
+		_created_action = true
+	_controller = SETTINGS_SCRIPT.new()
+	_controller.configure(SHOWCASE_CONFIG.duplicate(true))
+	add_child(_controller)
+	%SettingsPanel.setup(_controller)
+	%SettingsPanel.close_requested.connect(get_tree().quit)
+	%SettingsPanel.save_location_requested.connect(_show_save_location)
+
+func _exit_tree() -> void:
+	if _controller != null:
+		_controller.flush()
+	if _created_action:
+		InputMap.erase_action(SHOWCASE_ACTION)
+
+func _show_save_location() -> void:
+	if _controller.save() == OK:
+		OS.shell_show_in_file_manager(ProjectSettings.globalize_path(SHOWCASE_CONFIG.save_path), false)

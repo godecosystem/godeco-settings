@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bktu0mwaq8btb"]
+
+[ext_resource type="Script" uid="uid://bjgf7w80t1q0c" path="res://addons/godeco-settings/examples/ui/settings-panel.gd" id="1_panel"]
+
+[node name="OptionsMenu" type="VBoxContainer" unique_id=936259435]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+script = ExtResource("1_panel")
