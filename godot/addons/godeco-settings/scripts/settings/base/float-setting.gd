@@ -1,8 +1,8 @@
 ## Floating-point setting with an exported default value.
-class_name GodFloatSetting
-extends GodSetting
+class_name GodecoFloatSetting
+extends GodecoSetting
 
-## Value restored by [method GodSetting.reset].
+## Value restored by [method GodecoSetting.reset].
 @export var default_value: float = 0.0
 
 func get_default_value() -> Variant:

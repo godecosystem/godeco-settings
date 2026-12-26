@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="GodSettingsConfig" format=3 uid="uid://dqb011114mb3e"]
+[gd_resource type="Resource" script_class="GodecoSettingsConfig" format=3 uid="uid://dqb011114mb3e"]
 
 [ext_resource type="Script" uid="uid://cr0hd4v8d2818" path="res://addons/godeco-settings/scripts/resources/settings-config.gd" id="1_config"]
 [ext_resource type="Script" uid="uid://cmpjb64f3nm61" path="res://addons/godeco-settings/scripts/settings/providers/settings-provider.gd" id="1_h3lbh"]
@@ -70,8 +70,7 @@ script = ExtResource("8_option")
 choices = Array[ExtResource("13_143x7")]([SubResource("Choice_1"), SubResource("Choice_2"), SubResource("Choice_3")])
 default_value = 1
 id = &"showcase_option"
-legacy_ids = PackedStringArray()
-display_name = "Option"
+display_name = "Showcase Option"
 
 [sub_resource type="Resource" id="Slider_amount"]
 script = ExtResource("9_slider")
@@ -139,8 +138,7 @@ script = ExtResource("12_fps")
 choices = Array[ExtResource("13_143x7")]([SubResource("Resource_143x7"), SubResource("Resource_45mcc"), SubResource("Resource_khc3y"), SubResource("Resource_wvfo8"), SubResource("Resource_glku1"), SubResource("Resource_ennma"), SubResource("Resource_o0x56")])
 default_value = 1
 id = &"showcase_fps"
-legacy_ids = PackedStringArray()
-display_name = "FPS Limit"
+display_name = "Showcase Fps"
 
 [sub_resource type="Resource" id="Resource_qrbik"]
 script = ExtResource("13_143x7")
@@ -161,8 +159,7 @@ label = "Borderless"
 script = ExtResource("13_fullscreen")
 choices = Array[ExtResource("13_143x7")]([SubResource("Resource_qrbik"), SubResource("Resource_357wo"), SubResource("Resource_2lrec")])
 id = &"showcase_fullscreen"
-legacy_ids = PackedStringArray()
-display_name = "Window Mode"
+display_name = "Showcase Fullscreen"
 
 [sub_resource type="Resource" id="Section_integrations"]
 script = ExtResource("2_section")

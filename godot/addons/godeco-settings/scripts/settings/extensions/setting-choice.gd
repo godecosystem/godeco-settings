@@ -1,7 +1,7 @@
 @tool
 ## One ordered option value with stable persistence identity and optional presentation metadata.
 ## Projects may subclass this resource to add typed fields for their own option UIs or game logic.
-class_name GodSettingChoice
+class_name GodecoSettingChoice
 extends Resource
 
 ## Stable identifier written to ConfigFile.

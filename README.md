@@ -8,9 +8,11 @@ The plugin is not enabled by default because it requires a project-owned setting
 
 ## Testing
 
+The **Test and build** workflow runs on pushes and pull requests, runs the probes, and uploads an addon ZIP.
+
 With Godot 4.8 on `PATH`, import the project and run its probes:
 
-```powershell
+```powershell title="godot/addons/godeco-settings/tests/run-probes.gd"
 godot --headless --path godot --editor --quit
 godot --headless --path godot --script res://addons/godeco-settings/tests/run-probes.gd
 ```

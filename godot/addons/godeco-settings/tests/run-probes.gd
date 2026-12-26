@@ -11,12 +11,12 @@ func _initialize() -> void:
 func _run() -> void:
 	var probes: PackedStringArray = _discover_probes()
 	if probes.is_empty():
-		_emit_error("God Settings test suite failed: no probe scripts found in %s." % PROBE_DIRECTORY)
+		_emit_error("Godeco Settings test suite failed: no probe scripts found in %s." % PROBE_DIRECTORY)
 		quit(1)
 		return
 
 	print("\n=========================================")
-	print("🚀 Starting God Settings Test Suite")
+	print("🚀 Starting Godeco Settings Test Suite")
 	print("=========================================\n")
 
 	var failed_probes: PackedStringArray = []
@@ -71,12 +71,12 @@ func _run() -> void:
 func _emit_error(message: String) -> void:
 	print("❌ " + message)
 	if OS.get_environment("GITHUB_ACTIONS") == "true":
-		print("::error title=God Settings probe failure::%s" % message)
+		print("::error title=Godeco Settings probe failure::%s" % message)
 
 func _discover_probes() -> PackedStringArray:
 	var directory: DirAccess = DirAccess.open(PROBE_DIRECTORY)
 	if directory == null:
-		_emit_error("God Settings test suite could not open %s." % PROBE_DIRECTORY)
+		_emit_error("Godeco Settings test suite could not open %s." % PROBE_DIRECTORY)
 		return []
 
 	var probes: PackedStringArray = []

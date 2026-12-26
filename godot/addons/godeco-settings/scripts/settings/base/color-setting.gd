@@ -1,8 +1,8 @@
 ## Color setting with an exported default value.
-class_name GodColorSetting
-extends GodSetting
+class_name GodecoColorSetting
+extends GodecoSetting
 
-## Value restored by [method GodSetting.reset].
+## Value restored by [method GodecoSetting.reset].
 @export var default_value: Color = Color.WHITE
 
 func get_default_value() -> Variant:

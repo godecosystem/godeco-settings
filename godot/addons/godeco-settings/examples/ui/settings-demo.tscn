@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cl81pf6spovhh"]
 
 [ext_resource type="Script" uid="uid://dfpf334jx02vs" path="res://addons/godeco-settings/examples/ui/settings-demo.gd" id="1_demo"]
-[ext_resource type="PackedScene" uid="uid://bktu0mwaq8btb" path="res://addons/godeco-settings/examples/ui/settings-panel.tscn" id="2_panel"]
+[ext_resource type="Script" uid="uid://bjgf7w80t1q0c" path="res://addons/godeco-settings/examples/ui/settings-panel.gd" id="2_panel"]
 
 [node name="SettingsDemo" type="Control" unique_id=491886989]
 layout_mode = 3
@@ -11,16 +11,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_demo")
-
-[node name="Background" type="ColorRect" parent="." unique_id=328802382]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.055, 0.067, 0.075, 1)
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=991642384]
 layout_mode = 1
@@ -34,6 +24,110 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="SettingsPanel" parent="Margin" unique_id=1295358105 instance=ExtResource("2_panel")]
+[node name="SettingsPanel" type="VBoxContainer" parent="Margin" unique_id=1295358105]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 12
+script = ExtResource("2_panel")
+
+[node name="Header" type="HBoxContainer" parent="Margin/SettingsPanel" unique_id=1903134897]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Margin/SettingsPanel/Header" unique_id=610674650]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "Options"
+
+[node name="CloseButton" type="Button" parent="Margin/SettingsPanel/Header" unique_id=1603161564]
+layout_mode = 2
+text = "Close"
+
+[node name="SectionTabs" type="TabContainer" parent="Margin/SettingsPanel" unique_id=882530466]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_vertical = 3
+use_hidden_tabs_for_min_size = true
+
+[node name="Footer" type="HBoxContainer" parent="Margin/SettingsPanel" unique_id=712258455]
+layout_mode = 2
+
+[node name="ResetAllButton" type="Button" parent="Margin/SettingsPanel/Footer" unique_id=285058714]
+layout_mode = 2
+disabled = true
+text = "Reset All"
+
+[node name="UndoAllButton" type="Button" parent="Margin/SettingsPanel/Footer" unique_id=1969545690]
+layout_mode = 2
+disabled = true
+text = "Undo All"
+
+[node name="ApplyButton" type="Button" parent="Margin/SettingsPanel/Footer" unique_id=791556991]
+layout_mode = 2
+disabled = true
+text = "Apply"
+
+[node name="Spacer" type="Control" parent="Margin/SettingsPanel/Footer" unique_id=1791704680]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShowSaveLocationButton" type="Button" parent="Margin/SettingsPanel/Footer" unique_id=943472040]
+layout_mode = 2
+text = "Show Saved Config"
+
+[node name="CaptureDialog" type="ConfirmationDialog" parent="Margin/SettingsPanel" unique_id=1816290082]
+oversampling_override = 1.0
+title = "Capture Input"
+size = Vector2i(318, 100)
+ok_button_text = "Cancel"
+
+[node name="Content" type="VBoxContainer" parent="Margin/SettingsPanel/CaptureDialog" unique_id=875812487]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 310.0
+offset_bottom = 51.0
+
+[node name="Instructions" type="Label" parent="Margin/SettingsPanel/CaptureDialog/Content" unique_id=971335836]
+layout_mode = 2
+text = "Press a keyboard key or mouse button."
+
+[node name="ClearButton" type="Button" parent="Margin/SettingsPanel/CaptureDialog/Content" unique_id=1197565604]
+layout_mode = 2
+text = "Clear"
+
+[node name="CloseConfirmation" type="ConfirmationDialog" parent="Margin/SettingsPanel" unique_id=622508830]
+oversampling_override = 1.0
+title = "Unapplied Changes"
+size = Vector2i(287, 100)
+ok_button_text = "Apply"
+
+[node name="Content" type="VBoxContainer" parent="Margin/SettingsPanel/CloseConfirmation" unique_id=738152274]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 279.0
+offset_bottom = 51.0
+
+[node name="Description" type="Label" parent="Margin/SettingsPanel/CloseConfirmation/Content" unique_id=1708072162]
+layout_mode = 2
+text = "Apply your changes before closing?"
+autowrap_mode = 3
+
+[node name="DiscardButton" type="Button" parent="Margin/SettingsPanel/CloseConfirmation/Content" unique_id=1060625552]
+layout_mode = 2
+text = "Discard"
+
+[node name="MessageDialog" type="AcceptDialog" parent="Margin/SettingsPanel" unique_id=1949648120]
+oversampling_override = 1.0
+title = "Settings"
+
+[node name="FPSCounter" type="Label" parent="." unique_id=1034834873]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -110.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 32.0
+grow_horizontal = 0
+text = "FPS: --"

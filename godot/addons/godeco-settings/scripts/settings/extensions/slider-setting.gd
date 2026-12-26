@@ -1,6 +1,6 @@
 ## Floating-point setting constrained to a range and quantized to fixed increments.
-class_name GodSliderSetting
-extends GodFloatSetting
+class_name GodecoSliderSetting
+extends GodecoFloatSetting
 
 ## Inclusive lower bound.
 @export var min_value: float = 0.0
@@ -9,17 +9,17 @@ extends GodFloatSetting
 ## Increment used to snap accepted values relative to [member min_value].
 @export var step: float = 0.01
 
-func _get_registration_error() -> String:
+func get_registration_error() -> String:
 	if min_value > max_value:
 		return "minimum value cannot exceed maximum value"
 	if step <= 0.0:
 		return "step must be greater than zero"
 	return ""
 
-func _normalize(value: Variant) -> Variant:
+func normalize_value(value: Variant) -> Variant:
 	if typeof(value) == TYPE_FLOAT and step > 0.0:
 		return clampf(snappedf(value - min_value, step) + min_value, min_value, max_value)
 	return value
 
-func _is_valid(value: Variant) -> bool:
+func is_valid_value(value: Variant) -> bool:
 	return super(value) and min_value <= max_value and step > 0.0 and value >= min_value and value <= max_value

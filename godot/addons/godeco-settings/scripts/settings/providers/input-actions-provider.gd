@@ -1,7 +1,7 @@
-## Generates a [GodKeybindSetting] for each non-excluded project InputMap action.
-## Set the inherited [member GodSettingsProvider.section_id] to choose the destination section.
-class_name GodInputActionsProvider
-extends GodSettingsProvider
+## Generates a [GodecoKeybindSetting] for each non-excluded project InputMap action.
+## Set the inherited [member GodecoSettingsProvider.section_id] to choose the destination section.
+class_name GodecoInputActionsProvider
+extends GodecoSettingsProvider
 
 ## Input action prefixes excluded from automatic registration.
 @export var excluded_prefixes: PackedStringArray = ["ui_"]
@@ -9,13 +9,14 @@ extends GodSettingsProvider
 func _init() -> void:
 	id = &"input_actions"
 
-func get_setting_definitions() -> Array[GodSetting]:
-	var definitions: Array[GodSetting] = []
+func get_setting_definitions() -> Array[GodecoSetting]:
+	var definitions: Array[GodecoSetting] = []
 	for action: StringName in InputMap.get_actions():
 		if not ProjectSettings.has_setting("input/%s" % action) or _is_excluded(action):
 			continue
-		var definition: GodKeybindSetting = GodKeybindSetting.new()
+		var definition: GodecoKeybindSetting = GodecoKeybindSetting.new()
 		definition.id = action
+		definition.action_id = action
 		definitions.append(definition)
 	return definitions
 

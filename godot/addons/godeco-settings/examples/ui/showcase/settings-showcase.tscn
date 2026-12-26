@@ -1,40 +1,13 @@
 [gd_scene format=3 uid="uid://bhstexrh71qds"]
 
 [ext_resource type="Script" uid="uid://bdayowue10qti" path="res://addons/godeco-settings/examples/ui/showcase/settings-showcase.gd" id="1_showcase"]
-[ext_resource type="PackedScene" uid="uid://bktu0mwaq8btb" path="res://addons/godeco-settings/examples/ui/settings-panel.tscn" id="2_panel"]
+[ext_resource type="PackedScene" uid="uid://cl81pf6spovhh" path="res://addons/godeco-settings/examples/ui/settings-demo.tscn" id="2_demo"]
 
-[node name="SettingsShowcase" type="Control" unique_id=1029664918]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="SettingsShowcase" instance=ExtResource("2_demo")]
 script = ExtResource("1_showcase")
 
-[node name="Background" type="ColorRect" parent="." unique_id=2060236329]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.055, 0.067, 0.075, 1)
+[node name="Title" parent="Margin/SettingsPanel/Header" index="0"]
+text = "Settings Type Showcase"
 
-[node name="Margin" type="MarginContainer" parent="." unique_id=1589113742]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
-
-[node name="SettingsPanel" parent="Margin" unique_id=794911017 instance=ExtResource("2_panel")]
-unique_name_in_owner = true
-layout_mode = 2
-menu_title = "Settings Type Showcase"
+[node name="FPSCounter" parent="." index="1"]
+visible = false

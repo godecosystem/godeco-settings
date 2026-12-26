@@ -1,8 +1,8 @@
 ## Boolean setting with an exported default value.
-class_name GodBoolSetting
-extends GodSetting
+class_name GodecoBoolSetting
+extends GodecoSetting
 
-## Value restored by [method GodSetting.reset].
+## Value restored by [method GodecoSetting.reset].
 @export var default_value: bool = false
 
 func get_default_value() -> Variant:
