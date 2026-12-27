@@ -1,0 +1,173 @@
+[gd_resource type="Resource" script_class="GodecoSettingsConfig" format=3 uid="uid://dqb011114mb3e"]
+
+[ext_resource type="Script" uid="uid://cr0hd4v8d2818" path="res://addons/godeco_settings/scripts/resources/settings_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://cmpjb64f3nm61" path="res://addons/godeco_settings/scripts/settings/providers/settings_provider.gd" id="1_h3lbh"]
+[ext_resource type="Script" uid="uid://bkyvjly576td5" path="res://addons/godeco_settings/scripts/resources/settings_section.gd" id="2_section"]
+[ext_resource type="Script" uid="uid://ckbq0vhrp0k52" path="res://addons/godeco_settings/scripts/settings/base/setting.gd" id="3_setting"]
+[ext_resource type="Script" uid="uid://dn4uahgvblu8l" path="res://addons/godeco_settings/scripts/settings/base/bool_setting.gd" id="4_bool"]
+[ext_resource type="Script" uid="uid://cwgf3qqie8ygv" path="res://addons/godeco_settings/scripts/settings/base/int_setting.gd" id="5_int"]
+[ext_resource type="Script" uid="uid://cm5eojrstg1cf" path="res://addons/godeco_settings/scripts/settings/base/float_setting.gd" id="6_float"]
+[ext_resource type="Script" uid="uid://bu8q8py2ctrsg" path="res://addons/godeco_settings/scripts/settings/base/color_setting.gd" id="7_color"]
+[ext_resource type="Script" uid="uid://qo7xkf14p4ol" path="res://addons/godeco_settings/scripts/settings/extensions/option_setting.gd" id="8_option"]
+[ext_resource type="Script" uid="uid://d24m323sj7206" path="res://addons/godeco_settings/scripts/settings/extensions/slider_setting.gd" id="9_slider"]
+[ext_resource type="Script" uid="uid://bvy8vs8xi6n8m" path="res://addons/godeco_settings/scripts/settings/extensions/keybind_setting.gd" id="10_keybind"]
+[ext_resource type="Script" uid="uid://dwgudl1o6qpyq" path="res://addons/godeco_settings/scripts/settings/integrations/audio_setting.gd" id="11_audio"]
+[ext_resource type="Script" uid="uid://30kdrkppfpi4" path="res://addons/godeco_settings/scripts/settings/integrations/fps_setting.gd" id="12_fps"]
+[ext_resource type="Script" uid="uid://dugxo7cp0jdjr" path="res://addons/godeco_settings/scripts/settings/extensions/setting_choice.gd" id="13_143x7"]
+[ext_resource type="Script" uid="uid://b1lrihil05fgu" path="res://addons/godeco_settings/scripts/settings/integrations/fullscreen_setting.gd" id="13_fullscreen"]
+
+[sub_resource type="Resource" id="Bool_enabled"]
+script = ExtResource("4_bool")
+default_value = true
+id = &"showcase_bool"
+display_name = "Boolean"
+
+[sub_resource type="Resource" id="Int_count"]
+script = ExtResource("5_int")
+default_value = 12
+id = &"showcase_int"
+display_name = "Integer"
+
+[sub_resource type="Resource" id="Float_ratio"]
+script = ExtResource("6_float")
+default_value = 0.75
+id = &"showcase_float"
+display_name = "Float"
+
+[sub_resource type="Resource" id="Color_accent"]
+script = ExtResource("7_color")
+default_value = Color(0.18, 0.76, 0.62, 1)
+id = &"showcase_color"
+display_name = "Color"
+
+[sub_resource type="Resource" id="Section_base"]
+script = ExtResource("2_section")
+id = &"base_types"
+display_name = "Base Types"
+settings = Array[ExtResource("3_setting")]([SubResource("Bool_enabled"), SubResource("Int_count"), SubResource("Float_ratio"), SubResource("Color_accent")])
+
+[sub_resource type="Resource" id="Choice_1"]
+script = ExtResource("13_143x7")
+id = &"1"
+label = "Option 1"
+description = "Choices can provide descriptions for richer menus."
+
+[sub_resource type="Resource" id="Choice_2"]
+script = ExtResource("13_143x7")
+id = &"2"
+label = "Option 2"
+metadata = Dictionary[StringName, Variant]({
+&"example_weight": 2
+})
+
+[sub_resource type="Resource" id="Choice_3"]
+script = ExtResource("13_143x7")
+id = &"3"
+label = "Option 3"
+
+[sub_resource type="Resource" id="Option_quality"]
+script = ExtResource("8_option")
+choices = Array[ExtResource("13_143x7")]([SubResource("Choice_1"), SubResource("Choice_2"), SubResource("Choice_3")])
+default_value = 1
+id = &"showcase_option"
+display_name = "Showcase Option"
+
+[sub_resource type="Resource" id="Slider_amount"]
+script = ExtResource("9_slider")
+max_value = 2.0
+step = 0.05
+default_value = 1.0
+id = &"showcase_slider"
+display_name = "Slider"
+
+[sub_resource type="Resource" id="Keybind_action"]
+script = ExtResource("10_keybind")
+id = &"god_settings_showcase_action"
+display_name = "Keybind"
+
+[sub_resource type="Resource" id="Section_extensions"]
+script = ExtResource("2_section")
+id = &"extensions"
+display_name = "Extensions"
+settings = Array[ExtResource("3_setting")]([SubResource("Option_quality"), SubResource("Slider_amount"), SubResource("Keybind_action")])
+
+[sub_resource type="Resource" id="Audio_master"]
+script = ExtResource("11_audio")
+step = 0.05
+default_value = 0.8
+id = &"showcase_audio"
+display_name = "Audio Bus"
+
+[sub_resource type="Resource" id="Resource_143x7"]
+script = ExtResource("13_143x7")
+id = &"30"
+label = "30"
+
+[sub_resource type="Resource" id="Resource_45mcc"]
+script = ExtResource("13_143x7")
+id = &"60"
+label = "60"
+
+[sub_resource type="Resource" id="Resource_khc3y"]
+script = ExtResource("13_143x7")
+id = &"90"
+label = "90"
+
+[sub_resource type="Resource" id="Resource_wvfo8"]
+script = ExtResource("13_143x7")
+id = &"120"
+label = "120"
+
+[sub_resource type="Resource" id="Resource_glku1"]
+script = ExtResource("13_143x7")
+id = &"144"
+label = "144"
+
+[sub_resource type="Resource" id="Resource_ennma"]
+script = ExtResource("13_143x7")
+id = &"240"
+label = "240"
+
+[sub_resource type="Resource" id="Resource_o0x56"]
+script = ExtResource("13_143x7")
+id = &"no_limit"
+label = "No Limit"
+
+[sub_resource type="Resource" id="FPS_limit"]
+script = ExtResource("12_fps")
+choices = Array[ExtResource("13_143x7")]([SubResource("Resource_143x7"), SubResource("Resource_45mcc"), SubResource("Resource_khc3y"), SubResource("Resource_wvfo8"), SubResource("Resource_glku1"), SubResource("Resource_ennma"), SubResource("Resource_o0x56")])
+default_value = 1
+id = &"showcase_fps"
+display_name = "Showcase Fps"
+
+[sub_resource type="Resource" id="Resource_qrbik"]
+script = ExtResource("13_143x7")
+id = &"windowed"
+label = "Windowed"
+
+[sub_resource type="Resource" id="Resource_357wo"]
+script = ExtResource("13_143x7")
+id = &"fullscreen"
+label = "Fullscreen"
+
+[sub_resource type="Resource" id="Resource_2lrec"]
+script = ExtResource("13_143x7")
+id = &"borderless"
+label = "Borderless"
+
+[sub_resource type="Resource" id="Fullscreen_mode"]
+script = ExtResource("13_fullscreen")
+choices = Array[ExtResource("13_143x7")]([SubResource("Resource_qrbik"), SubResource("Resource_357wo"), SubResource("Resource_2lrec")])
+id = &"showcase_fullscreen"
+display_name = "Showcase Fullscreen"
+
+[sub_resource type="Resource" id="Section_integrations"]
+script = ExtResource("2_section")
+id = &"integrations"
+display_name = "Integrations"
+settings = Array[ExtResource("3_setting")]([SubResource("Audio_master"), SubResource("FPS_limit"), SubResource("Fullscreen_mode")])
+
+[resource]
+script = ExtResource("1_config")
+save_path = "user://god-settings-showcase.cfg"
+sections = Array[ExtResource("2_section")]([SubResource("Section_base"), SubResource("Section_extensions"), SubResource("Section_integrations")])

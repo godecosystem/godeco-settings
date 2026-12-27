@@ -1,0 +1,345 @@
+[gd_resource type="Resource" script_class="GodecoSettingsConfig" format=3 uid="uid://c25gvs2al6tq8"]
+
+[ext_resource type="Script" uid="uid://cr0hd4v8d2818" path="res://addons/godeco_settings/scripts/resources/settings_config.gd" id="1_config"]
+[ext_resource type="Script" uid="uid://cmpjb64f3nm61" path="res://addons/godeco_settings/scripts/settings/providers/settings_provider.gd" id="1_t8rai"]
+[ext_resource type="Script" uid="uid://bkyvjly576td5" path="res://addons/godeco_settings/scripts/resources/settings_section.gd" id="2_section"]
+[ext_resource type="Script" uid="uid://ckbq0vhrp0k52" path="res://addons/godeco_settings/scripts/settings/base/setting.gd" id="3_setting"]
+[ext_resource type="Script" uid="uid://dn4uahgvblu8l" path="res://addons/godeco_settings/scripts/settings/base/bool_setting.gd" id="4_bool"]
+[ext_resource type="Script" uid="uid://qo7xkf14p4ol" path="res://addons/godeco_settings/scripts/settings/extensions/option_setting.gd" id="5_option"]
+[ext_resource type="Script" uid="uid://bvy8vs8xi6n8m" path="res://addons/godeco_settings/scripts/settings/extensions/keybind_setting.gd" id="6_keybind"]
+[ext_resource type="Script" uid="uid://dwgudl1o6qpyq" path="res://addons/godeco_settings/scripts/settings/integrations/audio_setting.gd" id="7_audio"]
+[ext_resource type="Script" uid="uid://dugxo7cp0jdjr" path="res://addons/godeco_settings/scripts/settings/extensions/setting_choice.gd" id="7_u5s73"]
+[ext_resource type="Script" uid="uid://30kdrkppfpi4" path="res://addons/godeco_settings/scripts/settings/integrations/fps_setting.gd" id="8_fps"]
+[ext_resource type="Script" uid="uid://b1lrihil05fgu" path="res://addons/godeco_settings/scripts/settings/integrations/fullscreen_setting.gd" id="9_fullscreen"]
+[ext_resource type="Script" uid="uid://d24m323sj7206" path="res://addons/godeco_settings/scripts/settings/extensions/slider_setting.gd" id="10_slider"]
+
+[sub_resource type="Resource" id="Slider_field_of_view"]
+script = ExtResource("10_slider")
+min_value = 60.0
+max_value = 110.0
+step = 1.0
+default_value = 75.0
+id = &"field_of_view"
+display_name = "Field of View"
+description = "Stored for your game to use; this demo has no gameplay camera."
+
+[sub_resource type="Resource" id="Section_camera"]
+script = ExtResource("2_section")
+id = &"camera"
+display_name = "Camera"
+settings = Array[ExtResource("3_setting")]([SubResource("Slider_field_of_view")])
+
+[sub_resource type="Resource" id="Bool_screen_shake"]
+script = ExtResource("4_bool")
+default_value = true
+id = &"enabled"
+display_name = "Screen Shake"
+description = "Allow camera shake effects. Game code decides how this value is consumed."
+
+[sub_resource type="Resource" id="Slider_shake_intensity"]
+script = ExtResource("10_slider")
+step = 0.05
+default_value = 0.5
+id = &"intensity"
+display_name = "Shake Intensity"
+description = "Your game can read this value when screen shake is enabled."
+
+[sub_resource type="Resource" id="Section_screen_shake"]
+script = ExtResource("2_section")
+id = &"screen_shake"
+display_name = "Screen Shake"
+settings = Array[ExtResource("3_setting")]([SubResource("Bool_screen_shake"), SubResource("Slider_shake_intensity")])
+
+[sub_resource type="Resource" id="Choice_easy"]
+script = ExtResource("7_u5s73")
+id = &"easy"
+label = "Easy"
+description = "Relaxed challenge for a story-focused playthrough."
+
+[sub_resource type="Resource" id="Choice_normal"]
+script = ExtResource("7_u5s73")
+id = &"normal"
+label = "Normal"
+description = "The intended balance of challenge and progression."
+
+[sub_resource type="Resource" id="Choice_hard"]
+script = ExtResource("7_u5s73")
+id = &"hard"
+label = "Hard"
+description = "Stronger enemies and less room for mistakes."
+
+[sub_resource type="Resource" id="Option_difficulty"]
+script = ExtResource("5_option")
+choices = Array[ExtResource("7_u5s73")]([SubResource("Choice_easy"), SubResource("Choice_normal"), SubResource("Choice_hard")])
+default_value = 1
+id = &"difficulty"
+display_name = "Difficulty"
+description = "Choose the intended challenge level. Connect to value_changed to apply this in your game."
+
+[sub_resource type="Resource" id="Bool_tutorial_hints"]
+script = ExtResource("4_bool")
+default_value = true
+id = &"tutorial_hints"
+display_name = "Tutorial Hints"
+description = "Stored for your game to use; this demo does not display hints."
+
+[sub_resource type="Resource" id="Bool_subtitles"]
+script = ExtResource("4_bool")
+default_value = true
+id = &"subtitles"
+display_name = "Subtitles"
+description = "Stored for your game to use; this demo has no dialogue."
+
+[sub_resource type="Resource" id="Bool_toggle_sprint"]
+script = ExtResource("4_bool")
+id = &"toggle_sprint"
+display_name = "Toggle Sprint"
+description = "Stored for your game to use; this demo does not control movement."
+
+[sub_resource type="Resource" id="Section_gameplay"]
+script = ExtResource("2_section")
+id = &"gameplay"
+display_name = "Gameplay"
+description = "Game-specific values are consumed through the public API."
+settings = Array[ExtResource("3_setting")]([SubResource("Option_difficulty"), SubResource("Bool_tutorial_hints"), SubResource("Bool_subtitles"), SubResource("Bool_toggle_sprint")])
+sections = Array[ExtResource("2_section")]([SubResource("Section_camera"), SubResource("Section_screen_shake")])
+
+[sub_resource type="Resource" id="Resource_u5s73"]
+script = ExtResource("7_u5s73")
+id = &"windowed"
+label = "Windowed"
+
+[sub_resource type="Resource" id="Resource_a25n4"]
+script = ExtResource("7_u5s73")
+id = &"fullscreen"
+label = "Fullscreen"
+
+[sub_resource type="Resource" id="Resource_43qyg"]
+script = ExtResource("7_u5s73")
+id = &"borderless"
+label = "Borderless"
+
+[sub_resource type="Resource" id="Fullscreen_mode"]
+script = ExtResource("9_fullscreen")
+choices = Array[ExtResource("7_u5s73")]([SubResource("Resource_u5s73"), SubResource("Resource_a25n4"), SubResource("Resource_43qyg")])
+id = &"window_mode"
+display_name = "Window Mode"
+
+[sub_resource type="Resource" id="Resource_t8rai"]
+script = ExtResource("7_u5s73")
+id = &"30"
+label = "30"
+
+[sub_resource type="Resource" id="Resource_x80ri"]
+script = ExtResource("7_u5s73")
+id = &"60"
+label = "60"
+
+[sub_resource type="Resource" id="Resource_srbyr"]
+script = ExtResource("7_u5s73")
+id = &"90"
+label = "90"
+
+[sub_resource type="Resource" id="Resource_ry1ba"]
+script = ExtResource("7_u5s73")
+id = &"120"
+label = "120"
+
+[sub_resource type="Resource" id="Resource_hr8mb"]
+script = ExtResource("7_u5s73")
+id = &"144"
+label = "144"
+
+[sub_resource type="Resource" id="Resource_e0gd4"]
+script = ExtResource("7_u5s73")
+id = &"240"
+label = "240"
+
+[sub_resource type="Resource" id="Resource_ymjxl"]
+script = ExtResource("7_u5s73")
+id = &"no_limit"
+label = "No Limit"
+
+[sub_resource type="Resource" id="FPS_limit"]
+script = ExtResource("8_fps")
+choices = Array[ExtResource("7_u5s73")]([SubResource("Resource_t8rai"), SubResource("Resource_x80ri"), SubResource("Resource_srbyr"), SubResource("Resource_ry1ba"), SubResource("Resource_hr8mb"), SubResource("Resource_e0gd4"), SubResource("Resource_ymjxl")])
+default_value = 1
+id = &"fps_limit"
+display_name = "Fps Limit"
+
+[sub_resource type="Resource" id="Bool_show_fps"]
+script = ExtResource("4_bool")
+id = &"show_fps"
+display_name = "Show FPS"
+description = "Show the current frame rate in this demo."
+
+[sub_resource type="Resource" id="Slider_brightness"]
+script = ExtResource("10_slider")
+min_value = 0.5
+max_value = 1.5
+step = 0.05
+default_value = 1.0
+id = &"brightness"
+display_name = "Brightness"
+description = "Stored for your game to use; this demo does not change screen brightness."
+
+[sub_resource type="Resource" id="Slider_ui_scale"]
+script = ExtResource("10_slider")
+min_value = 0.75
+max_value = 1.5
+step = 0.05
+default_value = 1.0
+id = &"ui_scale"
+display_name = "Interface Scale"
+description = "Stored for your game to use; this demo does not resize its interface."
+
+[sub_resource type="Resource" id="Section_display"]
+script = ExtResource("2_section")
+id = &"display"
+display_name = "Display"
+settings = Array[ExtResource("3_setting")]([SubResource("Fullscreen_mode"), SubResource("FPS_limit"), SubResource("Bool_show_fps"), SubResource("Slider_brightness"), SubResource("Slider_ui_scale")])
+
+[sub_resource type="Resource" id="Audio_master"]
+script = ExtResource("7_audio")
+step = 0.05
+default_value = 0.8
+id = &"master_volume"
+display_name = "Master Volume"
+
+[sub_resource type="Resource" id="Audio_gameplay"]
+script = ExtResource("7_audio")
+bus_name = &"GodecoDemoGameplay"
+step = 0.05
+default_value = 0.8
+id = &"gameplay_volume"
+display_name = "Gameplay Volume"
+description = "Controls the demo's temporary gameplay audio bus."
+
+[sub_resource type="Resource" id="Audio_music"]
+script = ExtResource("7_audio")
+bus_name = &"GodecoDemoMusic"
+step = 0.05
+default_value = 0.8
+id = &"music_volume"
+display_name = "Music Volume"
+description = "Controls the demo's temporary music audio bus."
+
+[sub_resource type="Resource" id="Audio_ui"]
+script = ExtResource("7_audio")
+bus_name = &"GodecoDemoUI"
+step = 0.05
+default_value = 0.8
+id = &"ui_volume"
+display_name = "UI Volume"
+description = "Controls the demo's temporary interface audio bus."
+
+[sub_resource type="Resource" id="Audio_dialogue"]
+script = ExtResource("7_audio")
+bus_name = &"GodecoDemoDialogue"
+step = 0.05
+default_value = 0.8
+id = &"dialogue_volume"
+display_name = "Dialogue Volume"
+description = "Controls the demo's temporary dialogue audio bus."
+
+[sub_resource type="Resource" id="Section_audio"]
+script = ExtResource("2_section")
+id = &"audio"
+display_name = "Audio"
+settings = Array[ExtResource("3_setting")]([SubResource("Audio_master"), SubResource("Audio_gameplay"), SubResource("Audio_music"), SubResource("Audio_ui"), SubResource("Audio_dialogue")])
+
+[sub_resource type="Resource" id="Slider_mouse_sensitivity"]
+script = ExtResource("10_slider")
+min_value = 0.1
+max_value = 3.0
+step = 0.1
+default_value = 1.0
+id = &"sensitivity"
+display_name = "Mouse Sensitivity"
+description = "Stored for your game to use; this demo does not apply mouse movement."
+
+[sub_resource type="Resource" id="Bool_invert_mouse"]
+script = ExtResource("4_bool")
+id = &"invert_y"
+display_name = "Invert Vertical Mouse"
+description = "A stored example value; this demo does not apply mouse movement."
+
+[sub_resource type="Resource" id="Section_mouse"]
+script = ExtResource("2_section")
+id = &"mouse"
+display_name = "Mouse"
+settings = Array[ExtResource("3_setting")]([SubResource("Slider_mouse_sensitivity"), SubResource("Bool_invert_mouse")])
+
+[sub_resource type="Resource" id="Keybind_forward"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_move_forward"
+display_name = "Move Forward"
+
+[sub_resource type="Resource" id="Keybind_back"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_move_back"
+display_name = "Move Back"
+
+[sub_resource type="Resource" id="Keybind_left"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_move_left"
+display_name = "Move Left"
+
+[sub_resource type="Resource" id="Keybind_right"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_move_right"
+display_name = "Move Right"
+
+[sub_resource type="Resource" id="Keybind_jump"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_jump"
+display_name = "Jump"
+
+[sub_resource type="Resource" id="Keybind_interact"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_interact"
+display_name = "Interact"
+
+[sub_resource type="Resource" id="Keybind_pause"]
+script = ExtResource("6_keybind")
+id = &"god_settings_demo_pause"
+display_name = "Pause"
+
+[sub_resource type="Resource" id="Section_keyboard"]
+script = ExtResource("2_section")
+id = &"keyboard"
+display_name = "Keyboard"
+description = "Click a slot to bind a key. Escape cancels capture."
+settings = Array[ExtResource("3_setting")]([SubResource("Keybind_forward"), SubResource("Keybind_back"), SubResource("Keybind_left"), SubResource("Keybind_right"), SubResource("Keybind_jump"), SubResource("Keybind_interact"), SubResource("Keybind_pause")])
+
+[sub_resource type="Resource" id="Slider_controller_deadzone"]
+script = ExtResource("10_slider")
+max_value = 0.5
+step = 0.05
+default_value = 0.2
+id = &"deadzone"
+display_name = "Stick Deadzone"
+description = "Stored for your game to use; this demo does not process controller input."
+
+[sub_resource type="Resource" id="Bool_invert_controller"]
+script = ExtResource("4_bool")
+id = &"invert_y"
+display_name = "Invert Vertical Look"
+description = "Stored for your game to use; this demo does not process controller input."
+
+[sub_resource type="Resource" id="Section_controller"]
+script = ExtResource("2_section")
+id = &"controller"
+display_name = "Controller"
+settings = Array[ExtResource("3_setting")]([SubResource("Slider_controller_deadzone"), SubResource("Bool_invert_controller")])
+
+[sub_resource type="Resource" id="Section_controls"]
+script = ExtResource("2_section")
+id = &"controls"
+display_name = "Controls"
+sections = Array[ExtResource("2_section")]([SubResource("Section_mouse"), SubResource("Section_keyboard"), SubResource("Section_controller")])
+
+[resource]
+script = ExtResource("1_config")
+save_path = "user://god-settings-demo.cfg"
+sections = Array[ExtResource("2_section")]([SubResource("Section_gameplay"), SubResource("Section_display"), SubResource("Section_audio"), SubResource("Section_controls")])

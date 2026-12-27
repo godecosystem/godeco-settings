@@ -21,10 +21,10 @@ jobs:
       - name: Import project
         run: godot --headless --path godot --editor --quit
       - name: Run settings probes
-        run: godot --headless --path godot --script res://addons/godeco-settings/tests/run-probes.gd
+        run: godot --headless --path godot --script res://addons/godeco_settings/tests/run_probes.gd
       - name: Package addon
         working-directory: godot
-        run: zip -qr "$RUNNER_TEMP/godeco-settings.zip" addons/godeco-settings
+        run: zip -qr "$RUNNER_TEMP/godeco-settings.zip" addons/godeco_settings
       - uses: actions/upload-artifact@v4
         with:
           name: godeco-settings-package
