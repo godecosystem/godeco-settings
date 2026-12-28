@@ -1,8 +1,8 @@
 extends Control
 
 const SETTINGS_SCRIPT: Script = preload("res://addons/godeco_settings/scripts/core/settings.gd")
-const DEMO_AUDIO_SCRIPT = preload("res://addons/godeco_settings/examples/ui/demo_audio.gd")
-const DEMO_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco_settings/examples/ui/demo_config.tres")
+const DEMO_AUDIO_SCRIPT = preload("res://addons/godeco_settings/demo/demo_audio.gd")
+const DEMO_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco_settings/demo/demo_config.tres")
 const DEMO_ACTIONS: Dictionary[StringName, Key] = {
 	&"god_settings_demo_move_left": KEY_A,
 	&"god_settings_demo_move_right": KEY_D,
