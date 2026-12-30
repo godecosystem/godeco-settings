@@ -1,11 +1,13 @@
 ---
 title: Custom Settings
-description: Extend typed setting resources with validation, normalization, and engine behavior.
+description: Create your own setting types and custom setting generators when the built-in ones are not enough.
 ---
 
-Extend the nearest typed setting for a domain-specific primitive, or extend `GodecoSetting` for a custom runtime representation.
+## Create a custom setting type
 
-## Example
+Sometimes your game needs an option with its own preset choices, special validation, or automatic engine behavior that none of the built-in types cover. You can create a custom setting script by extending the closest built-in setting class (such as `GodecoOptionSetting` or `GodecoSliderSetting`), or by extending `GodecoSetting` directly for a completely new value type.
+
+Here is a reusable difficulty setting built on `GodecoOptionSetting`:
 
 ```gdscript title="difficulty_setting.gd"
 @tool
@@ -22,27 +24,29 @@ func _init() -> void:
     default_value = 1
 ```
 
-Use custom resource scripts in a project-owned schema. The addon duplicates definitions for runtime use.
+Once your script has a `class_name`, you can add it to any section in `res://godeco_settings.config.tres` directly from the Inspector. When the game starts, `GodecoSettings` makes a live working copy of each setting resource so your saved `.tres` file is never modified while playing.
 
-## Public hooks
+## Methods you can override
 
-| Hook | Default purpose |
+Override any of these methods on your custom setting subclass to control how it validates, applies, and saves values:
+
+| Method | When to override it |
 | --- | --- |
-| `get_registration_error()` | Validate definition metadata before duplication |
-| `prepare_runtime()` | Capture engine or resource state after duplication |
-| `is_valid_value(value)` | Reject values outside the domain |
-| `normalize_value(value)` | Convert an accepted value to canonical form |
-| `apply_value(value)` | Apply the normalized value to your project or engine |
-| `copy_value(value)` | Deep-copy mutable runtime values for sessions |
-| `copy_runtime_to(draft)` | Copy non-exported runtime state into a draft |
-| `should_store_value(value)` | Omit default-equivalent or transient values |
-| `encode_value(value)` | Convert runtime values to ConfigFile values |
-| `decode_value(value)` | Convert ConfigFile values to runtime values |
-| `get_choices()` | Return generic labels for index-based settings |
+| `get_registration_error()` | Return an error message if the setting's Inspector fields are misconfigured |
+| `prepare_runtime()` | Capture live game or engine state right after the setting is copied at startup |
+| `is_valid_value(value)` | Return `false` to reject invalid values |
+| `normalize_value(value)` | Clean up or snap an accepted value (for example, clamping a number) |
+| `apply_value(value)` | Apply the value to your game or engine (such as updating audio volume) whenever it loads or changes |
+| `copy_value(value)` | Return a deep copy if your value is an `Array` or `Dictionary` that can be edited in place, so drafts stay isolated |
+| `copy_runtime_to(draft)` | Copy temporary in-game fields (that are not `@export` properties) into a `GodecoSettingsSession` draft copy |
+| `should_store_value(value)` | Return `false` to skip writing a value to the save file (for example, when it matches the default) |
+| `encode_value(value)` | Convert the in-game value into the format you want written to the `.cfg` file |
+| `decode_value(value)` | Convert a value read from the `.cfg` file back into the in-game value |
+| `get_choices()` | Return choice labels as a `PackedStringArray` for index-based settings |
 
-## Custom provider
+## Create a setting generator
 
-A provider generates ordered definitions during registry initialization:
+If you want to generate settings automatically at startup—such as a list of installed mods, available languages, or custom actions—subclass `GodecoSettingsProvider` and add it to `GodecoSettingsConfig.providers`:
 
 ```gdscript title="custom_provider.gd"
 @tool
@@ -62,7 +66,7 @@ func get_setting_definitions() -> Array[GodecoSetting]:
     return definitions
 ```
 
-`GodecoSettingsProvider.get_setting_definitions()` returns definitions with local IDs. Configured settings take precedence over generated settings.
+Return an ordered `Array[GodecoSetting]` with each setting's short `id` filled in. Any setting you added manually to that section in `GodecoSettingsConfig` takes priority over a generated setting with the same `id`.
 
 > [!NOTE]
-> Keep engine handles and other runtime-only state outside exported definition resources. Use `prepare_runtime()` and `copy_runtime_to()` for state required by sessions.
+> Never store live engine handles or temporary in-game state in `@export` fields on a setting resource. Capture that state in `prepare_runtime()` and pass it to editing sessions in `copy_runtime_to()`.

@@ -1,24 +1,30 @@
 ---
 title: Setting Types
-description: Choose primitive, specialized, and engine-integrating setting resources.
+description: Pick the right setting resource for toggles, numbers, sliders, dropdowns, keybinds, and Godot engine options.
 ---
 
-All setting resources inherit `GodecoSetting` and expose `get_value()`, `set_value()`, `reset()`, `value_changed`, and `is_default()`.
+## Available setting types
 
-| Type | Runtime value | Main fields | Behavior |
+Different game options need different kinds of values: an on/off toggle for subtitles, a range slider for mouse sensitivity, a dropdown for graphics quality, or a keybind for jumping. Pick a built-in setting type so each option validates its own values automatically.
+
+Every setting type shares the same basic methods: `get_value()`, `set_value(value)`, and `reset()`.
+
+| Type | Value in code | Main fields | What it is for |
 | --- | --- | --- | --- |
-| `GodecoBoolSetting` | `bool` | `default_value` | Primitive toggle |
-| `GodecoIntSetting` | `int` | `default_value` | Primitive integer |
-| `GodecoFloatSetting` | `float` | `default_value` | Primitive float |
-| `GodecoColorSetting` | `Color` | `default_value` | Primitive color |
-| `GodecoOptionSetting` | `int` index | `choices`, `default_value` | Stable choice ID persists |
-| `GodecoSliderSetting` | `float` | `min_value`, `max_value`, `step`, `default_value` | Range and snapping |
-| `GodecoKeybindSetting` | `Array` of events | `action_id` | Captures InputMap events |
-| `GodecoAudioSetting` | `float` linear volume | `bus_name`, range fields | Applies decibels to an audio bus |
-| `GodecoFPSSetting` | `int` index | Fixed presets | Applies `Engine.max_fps` |
-| `GodecoFullscreenSetting` | `int` mode | Fixed modes | Applies the window mode |
+| `GodecoBoolSetting` | `bool` | `default_value` | On/off toggles |
+| `GodecoIntSetting` | `int` | `default_value` | Whole numbers |
+| `GodecoFloatSetting` | `float` | `default_value` | Decimal numbers |
+| `GodecoColorSetting` | `Color` | `default_value` | Color choices |
+| `GodecoOptionSetting` | `int` index | `choices`, `default_value` | Dropdown or list choices; saves a stable choice ID |
+| `GodecoSliderSetting` | `float` | `min_value`, `max_value`, `step`, `default_value` | Numbers limited to a range with step snapping |
+| `GodecoKeybindSetting` | `Array` of `InputEvent` | `action_id` | Remappable Input Map actions |
+| `GodecoAudioSetting` | `float` (`0.0` to `1.0`) | `bus_name`, range fields | Volume slider that updates a Godot audio bus |
+| `GodecoFPSSetting` | `int` index | Fixed presets | Frame rate cap that updates `Engine.max_fps` |
+| `GodecoFullscreenSetting` | `int` mode | Fixed modes | Window mode that updates Godot's window |
 
-## Primitive and range types
+## Basic and slider types
+
+Use `GodecoBoolSetting`, `GodecoIntSetting`, `GodecoFloatSetting`, `GodecoColorSetting`, and `GodecoSliderSetting` for your own gameplay and UI options:
 
 ```gdscript
 var invert_y := GodecoBoolSetting.new()
@@ -33,11 +39,11 @@ sensitivity.step = 0.1
 sensitivity.default_value = 1.0
 ```
 
-`GodecoSliderSetting` rejects values outside the range, then snaps accepted values relative to `min_value` and clamps the result to the range.
+`GodecoSliderSetting` rejects any value outside `min_value` and `max_value`, snaps valid values to `step` starting from `min_value`, and keeps the final number inside the range.
 
-## Options
+## Dropdown options
 
-`GodecoOptionSetting` exposes an integer index at runtime. Each choice is a `GodecoSettingChoice` with a stable ID, label, description, icon, and metadata dictionary.
+Use `GodecoOptionSetting` when the player picks from a fixed list of choices, such as graphics quality or difficulty. Each entry in `choices` is a `GodecoSettingChoice` with a stable `id`, a display `label`, an optional `description` and `icon`, and a `metadata` dictionary for extra data your game needs.
 
 ```gdscript
 var quality := GodecoOptionSetting.new()
@@ -51,16 +57,21 @@ quality.default_value = 1
 var choice: GodecoSettingChoice = quality.get_choice_by_id(&"low")
 ```
 
-At runtime use `get_choice(index)`, `get_choice_by_id(id)`, or `get_selected_choice()`. ConfigFile stores choice IDs rather than labels or indices. Legacy integer option values are migrated when the matching index is decoded.
+While the game is running, `get_value()` returns the selected index (`0`, `1`, and so on), which plugs straight into a Godot `OptionButton`. In the save file, the addon writes the choice's `id` (such as `"high"`) instead of the index or label. That way you can rename labels or reorder choices later without breaking players' saved settings. Older save files that stored integer indices are still loaded and converted automatically.
 
-Every option needs at least one choice, and choice IDs must be non-empty and unique.
+Use `get_choice(index)`, `get_choice_by_id(id)`, or `get_selected_choice()` to read the full `GodecoSettingChoice` resource.
 
-## Engine integrations
+> [!IMPORTANT]
+> Every `GodecoOptionSetting` must have at least one choice, and every choice `id` must be non-empty and unique within that option.
 
-- `GodecoAudioSetting` requires an existing bus. Its range must remain from `0.0` to `1.0`.
-- `GodecoFPSSetting` presets are 30, 60, 90, 120, 144, 240, and No Limit. No Limit sets `Engine.max_fps = 0`.
-- `GodecoFullscreenSetting` supports Windowed, Fullscreen, and Borderless modes.
-- `GodecoKeybindSetting` captures InputMap events. Only overridden bindings are persisted.
+## Built-in Godot engine settings
+
+Four setting types automatically update Godot when the game loads and whenever the player changes them:
+
+- `GodecoAudioSetting` — controls a Godot audio bus (such as `Master`). The bus must already exist in your project's audio bus layout, and the slider range must stay between `0.0` and `1.0`.
+- `GodecoFPSSetting` — offers fixed presets for 30, 60, 90, 120, 144, 240, and No Limit. Choosing No Limit sets `Engine.max_fps = 0`.
+- `GodecoFullscreenSetting` — switches between Windowed, Fullscreen, and Borderless window modes.
+- `GodecoKeybindSetting` — updates a Godot Input Map action. Only player-changed bindings are written to the save file.
 
 > [!NOTE]
-> Audio, FPS, fullscreen, and keybind settings apply values to Godot systems during initialization and edits. Boolean, integer, float, color, option, and slider types do not automatically apply project-specific behavior.
+> Only the audio, FPS, fullscreen, and keybind types change Godot automatically. All other setting types store and validate values for your own game scripts to read with `get_value()` or `value_changed`.

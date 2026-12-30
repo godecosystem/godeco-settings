@@ -1,18 +1,15 @@
 ---
 title: Editing Sessions
-description: Implement Apply, Undo, reset, conflicts, and immediate-edit workflows.
+description: Build options menus with Apply, Undo, Discard, Reset, and live-edit workflows.
 ---
 
-Use `GodecoSettingsSession` when a menu should separate draft edits from active settings.
+## Why use a session
 
-```gdscript
-var session: GodecoSettingsSession = GodecoSettingsSession.new()
-var error: Error = session.configure(GodecoSettings)
-if error != OK:
-    push_error("Could not open settings: %d" % error)
-```
+If your options menu has an **Apply** or **Cancel** button, you do not want every click to immediately change the live game or save to disk. `GodecoSettingsSession` gives your menu a temporary draft copy of all settings. Players can experiment freely, then click **Apply** to activate and save their changes—or **Undo** to go back without touching the live settings.
 
-The settings controller must be initialized before `configure()` is called. Wait for `GodecoSettings.initialization_finished` when startup order matters.
+## Create a session
+
+Create a `GodecoSettingsSession` and connect it to `GodecoSettings` when your menu opens. Wait for `GodecoSettings.initialization_finished` if your menu might open right at game startup:
 
 ```gdscript
 func open_session() -> GodecoSettingsSession:
@@ -20,25 +17,28 @@ func open_session() -> GodecoSettingsSession:
         await GodecoSettings.initialization_finished
 
     var session := GodecoSettingsSession.new()
-    if session.configure(GodecoSettings) != OK:
-        push_error("Could not open settings.")
+    var error: Error = session.configure(GodecoSettings)
+    if error != OK:
+        push_error("Could not open settings: %d" % error)
         return null
     return session
 ```
 
-The session duplicates runtime values and runtime state. Draft edits do not change active settings or engine integrations until they are applied.
+In this default mode, changing a draft setting does not affect the live game or update Godot's audio, display, or input systems until you call `apply()`.
 
-## Draft state
+## Edit, undo, and reset drafts
 
-Session settings expose the same public value API as runtime settings:
+Every draft setting in a session uses the same methods as a live setting, plus undo and change tracking:
 
-- `set_value(value)` changes the draft
-- `reset()` restores the developer default
-- `undo()` restores the session baseline
-- `is_modified()` checks the baseline
-- `is_default()` checks the developer default
+| Method | What it does |
+| --- | --- |
+| `set_value(value)` | Changes the draft value |
+| `undo()` | Reverts the setting to the value it had when the menu opened (or last applied) |
+| `reset()` | Resets the setting to your default value |
+| `is_modified()` | Returns `true` if the draft differs from when the menu opened (or last applied) |
+| `is_default()` | Returns `true` if the draft matches your default value |
 
-Sections expose `is_modified()` and `is_default()` across their descendants.
+You can also call `is_modified()` and `is_default()` on a section to check that section and all of its nested subsections at once, or undo/reset whole sections:
 
 ```gdscript
 var draft: GodecoSetting = session.get_setting(&"gameplay.screen_shake.enabled")
@@ -49,11 +49,12 @@ session.undo_section(&"gameplay")
 session.reset_all()
 ```
 
-Reset is not Undo: reset uses developer defaults, while Undo uses the value captured when the session opened or last applied.
+> [!TIP]
+> **Undo** and **Reset** do different things: **Undo** puts back the value the player started with when the menu opened (or last clicked Apply), while **Reset** puts back your original default value.
 
-## Apply
+## Apply changes
 
-Call `apply()` to activate and save the complete draft:
+Call `apply()` when the player clicks **Apply** to copy all draft values into the live settings and save them to disk:
 
 ```gdscript
 func apply_settings(session: GodecoSettingsSession) -> bool:
@@ -68,31 +69,32 @@ func apply_settings(session: GodecoSettingsSession) -> bool:
     return true
 ```
 
-If saving fails, active values are restored and the draft remains available for retry. Successful Apply replaces the baseline.
+When `apply()` succeeds, the newly applied values become the new starting point for future **Undo** actions. If saving to disk fails, the session restores the previous live values and keeps the player's draft so they can try again.
 
 > [!WARNING]
-> Apply is blocked while an active setting changed outside the session. Close and reopen the session to capture the newer values.
+> If another script changes a live setting while your menu is open, the session marks a conflict (`has_conflicts()` becomes `true` and `conflict_changed` fires) and blocks `apply()` so the menu does not accidentally overwrite that newer value. Close and reopen the session to pick up the updated values.
 
-## Automatic editing
+## Apply changes immediately
 
-Pass `true` as the second argument to apply each edit immediately:
+If your menu should preview every change right away (such as a volume slider or fullscreen toggle) while still letting the player click **Undo** to revert to where they started, pass `true` as the second argument to `configure()`:
 
 ```gdscript
-func open_automatic_session() -> GodecoSettingsSession:
+func open_live_session() -> GodecoSettingsSession:
     if not GodecoSettings.is_initialized():
         await GodecoSettings.initialization_finished
 
-    var automatic := GodecoSettingsSession.new()
-    if automatic.configure(GodecoSettings, true) != OK:
-        push_error("Could not open automatic settings.")
+    var session := GodecoSettingsSession.new()
+    if session.configure(GodecoSettings, true) != OK:
+        push_error("Could not open live settings.")
         return null
 
-    var draft: GodecoSetting = automatic.get_setting(&"gameplay.screen_shake.enabled")
+    var draft: GodecoSetting = session.get_setting(&"gameplay.screen_shake.enabled")
     if draft != null:
         draft.set_value(false)
-    return automatic
+    return session
 ```
 
-Automatic mode still retains the opening baseline until `apply()` is called. The controller's existing autosave configuration controls persistence.
+In immediate mode, every edit and undo updates the live setting right away, and `GodecoSettingsConfig.auto_save` decides whether those edits are saved automatically. The session still remembers the starting values until you call `apply()`.
 
-Call `close()` when finished. Closing disconnects the session from the controller and blocks later draft edits.
+> [!IMPORTANT]
+> Always call `session.close()` when your settings menu closes. Closing disconnects the session from `GodecoSettings` and stops any further edits on the old draft.

@@ -1,44 +1,60 @@
 ---
-description: Install Godeco Settings and create a working typed setting.
+title: Quick Start
+description: Install Godeco Settings and create your first working game option.
 ---
 
-## Setup
+## Requirements
+
+- A Godot 4.8 project.
+- The `addons/godeco_settings` folder from the addon.
+
+## Install and configure
+
+Follow these steps to install Godeco Settings, add a single on/off option for screen shake, change it from a script, and save the player's choice so it stays saved the next time the game runs.
 
 <!-- godeco:steps -->
 
-1. **Copy the Addon**
+1. **Copy the addon into your project**
 
-   Copy `addons/godeco_settings` into your project. The addon development target is Godot 4.8.
+   Copy `addons/godeco_settings` into your Godot project's `addons/` folder.
 
-2. **Enable the Plugin**
+2. **Enable the plugin**
 
-   Open **Project > Project Settings > Plugins** and enable **Godeco Settings**.
+   Open **Project > Project Settings > Plugins** and turn on **Godeco Settings**.
 
-   Enabling it adds the `godecosystem/settings/config_path` Project Setting and installs the `GodecoSettings` autoload.
+   Enabling the plugin adds the `godecosystem/settings/config_path` Project Setting and registers the `GodecoSettings` autoload.
 
-3. **Create the Project Configuration**
+3. **Create your settings configuration file**
 
-   In the Godot FileSystem dock, create a `GodecoSettingsConfig` resource and save it as `res://godeco_settings.config.tres`. This is the default project-owned location.
+   In Godot's **FileSystem** dock, right-click `res://`, create a new `GodecoSettingsConfig` resource, and save it as `res://godeco_settings.config.tres`.
 
-   Keep the resource outside `addons/godeco_settings` so addon upgrades do not replace it.
+   Keep this file outside `addons/godeco_settings/` so future addon updates do not overwrite your game's settings. If you prefer to store it in another folder, open **Project > Project Settings** (turn on **Advanced Settings** if needed) and set **Godecosystem > Settings > Config Path** (`godecosystem/settings/config_path`) to the new path.
 
-4. **Add a Section**
+## Add your first setting
 
-   On the config, add a `GodecoSettingsSection` to **Sections**. Set its ID to `gameplay`.
+<!-- godeco:steps -->
 
-   Add a child `GodecoBoolSetting` to the section's **Settings** array. Set the setting ID to `screen_shake` and its default to `true`.
+1. **Add a section and a setting**
 
-   The resulting full path is `gameplay.screen_shake`.
+   Open `res://godeco_settings.config.tres` in the Inspector and add a `GodecoSettingsSection` to **Sections**. Set its **Id** to `gameplay`.
 
-5. **Set the Save Location**
+   Inside that section's **Settings** array, add a `GodecoBoolSetting`. Set its **Id** to `screen_shake` and its **Default Value** to `true`.
 
-   The default config save path is `user://settings.cfg`. Leave it unchanged for a first project, or set it to another `*.cfg` path on the config.
+   Together, those IDs give this setting the full path `gameplay.screen_shake`.
 
-   `auto_save` is off by default. The quick-start therefore writes it explicitly.
+2. **Check the save file location**
 
-6. **Read and Update the Setting**
+   By default, `save_path` is set to `user://settings.cfg`. Leave it as-is for now, or change it to another `.cfg` path in the Inspector.
 
-   Add this script to a scene node:
+   `auto_save` is off by default, so the script below saves explicitly with `GodecoSettings.save()`.
+
+## Read and save in code
+
+<!-- godeco:steps -->
+
+1. **Add a script**
+
+   Attach this script to any node in a test scene:
 
    ```gdscript title="quick_start.gd"
    extends Node
@@ -68,13 +84,18 @@ description: Install Godeco Settings and create a working typed setting.
        print("Screen shake: ", value)
    ```
 
-   Run the scene once. The setting changes from its default to `false`, and `GodecoSettings.save()` writes `screen_shake=false` under the `gameplay` section in the configured ConfigFile.
-   Later runs may begin with the saved `false` value because persistence loads existing values before the script runs.
+2. **Run the scene**
+
+   The Output panel prints `Screen shake: true` and then `Screen shake: false`, and `GodecoSettings.save()` writes `screen_shake=false` under `[gameplay]` in `user://settings.cfg`.
+
+3. **Run it again**
+
+   The addon loads the saved file before your script runs, so the setting starts at `false` right away.
 
 > [!NOTE]
-> A setting does not apply a project-specific effect merely because it has a value. Read it in game code or connect `value_changed`.
+> Giving a setting a value does not automatically change your gameplay. Read `get_value()` or listen to `value_changed` in your game scripts to apply the option.
 
 > [!WARNING]
-> If `GodecoSettings.get_setting()` reports no setting, verify that the resource is valid, saved at `res://godeco_settings.config.tres`, and contains the `gameplay` section and `screen_shake` setting.
+> If `GodecoSettings.get_setting(&"gameplay.screen_shake")` returns `null`, double-check that your config resource is saved at `res://godeco_settings.config.tres` and contains the `gameplay` section with the `screen_shake` setting inside it.
 
-See [Persistence](../saving-and-editing/persistence.md) for autosave and save-failure behavior, or [Binding Controls](../building-a-settings-ui/binding-controls.md) to add UI.
+Next, read [Saving Settings](../saving-and-editing/persistence.md) to learn about autosave and error handling, or [Connecting Controls](../building-a-settings-ui/binding-controls.md) to connect your settings to a UI menu.

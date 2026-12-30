@@ -1,11 +1,13 @@
 ---
 title: Input Actions
-description: Generate and bind remappable GodecoKeybindSetting resources.
+description: Turn your Godot Input Map actions into remappable keybind settings automatically.
 ---
 
-Add a `GodecoInputActionsProvider` to `GodecoSettingsConfig.providers` to generate keybind settings from project InputMap actions.
+## Auto-generate keybinds
 
-Set `section_id` to the full destination section path:
+If your game has dozens of actions in **Project > Project Settings > Input Map**, creating a separate `GodecoKeybindSetting` resource for every single one gets tedious fast. Instead, add a `GodecoInputActionsProvider` to `GodecoSettingsConfig.providers` and let it generate a keybind setting for each of your project's actions automatically.
+
+Set `section_id` on the provider to the full path of the section where those keybinds should appear:
 
 ```gdscript
 var provider := GodecoInputActionsProvider.new()
@@ -21,13 +23,13 @@ config.sections.append(controls)
 config.providers.append(provider)
 ```
 
-A missing top-level section is created automatically. A nested destination such as `controls.keyboard` must already exist.
+- If `section_id` is a top-level section (such as `&"controls"`) that does not exist yet, the addon creates it automatically.
+- If `section_id` is a nested section (such as `&"controls.keyboard"`), that nested section must already exist in your config.
+- The provider reads project actions from **Project Settings** and skips any action whose name starts with a prefix in `excluded_prefixes` (by default, `ui_`).
 
-The provider includes project actions registered in Project Settings, excluding prefixes listed in `excluded_prefixes`. The default excludes `ui_`.
+## Customize keybind labels
 
-## Explicit metadata
-
-Generated definitions have IDs and action IDs equal to the InputMap action name. To provide a custom label or description, add an explicit `GodecoKeybindSetting` with the same local ID:
+Auto-generated keybinds use the Input Map action name as both their `id` and `action_id`. When you want a friendlier label, a tooltip description, or a specific position in your menu, add a manual `GodecoKeybindSetting` to that section:
 
 ```gdscript
 var jump := GodecoKeybindSetting.new()
@@ -37,11 +39,16 @@ jump.display_name = "Jump"
 jump.description = "Jump with keyboard or controller."
 ```
 
-Add this setting to the destination section. It takes precedence over the generated `player_jump` setting. An explicit setting can use a different local ID by setting `action_id` to the action it manages; an empty `action_id` uses the local setting ID.
+Manual keybind settings always take priority over auto-generated ones, so the provider skips any Input Map action that is already handled by a manual `GodecoKeybindSetting`. If you want the setting's `id` to differ from the Input Map action name, set `action_id` to the exact Input Map action name (leaving `action_id` empty uses the setting's `id`).
 
-## Binding values
+## Change and reset bindings
 
-Keybind runtime values are arrays of up to two primary/secondary slots followed by optional additional events:
+Each keybind setting stores an `Array` of `InputEvent` objects:
+
+- Index `0` is the primary binding slot.
+- Index `1` is the secondary binding slot.
+- Any extra entries after index `1` are preserved and applied to Godot's `InputMap` as well.
+- Setting a slot to `null` leaves that slot unbound without affecting the other slot.
 
 ```gdscript
 func set_primary_binding(captured_event: InputEventKey) -> void:
@@ -53,7 +60,7 @@ func set_primary_binding(captured_event: InputEventKey) -> void:
             push_error("The binding was rejected.")
 ```
 
-`null` leaves a slot unbound. Reset restores a deep copy of the original InputMap events and removes the ConfigFile override.
+Only player-changed keybinds are written to the save file. Resetting a keybind restores a fresh copy of the original Input Map events and removes the override from the save file:
 
 ```gdscript
 GodecoSettings.reset_value(&"controls.keyboard.player_jump")
@@ -61,7 +68,7 @@ GodecoSettings.reset_section(&"controls")
 ```
 
 > [!NOTE]
-> The provider is optional. It only registers actions that exist in Project Settings and have not already been claimed by a keybind setting.
+> `GodecoInputActionsProvider` is completely optional. It only adds actions registered in Project Settings that are not already claimed by another `GodecoKeybindSetting`.
 
 > [!WARNING]
-> Clearing a binding does not clear other bindings on the same action. Your UI should validate conflicts if duplicate bindings should be rejected; the provider and core API do not reject duplicate input events.
+> Clearing one slot does not clear other bindings on the same action. Also, the addon allows duplicate keys across different actions—if your game should warn about or block duplicate bindings, check for them in your menu UI.

@@ -1,29 +1,33 @@
 ---
-title: Persistence
-description: Control ConfigFile storage, autosave, dirty state, and save failures.
+title: Saving Settings
+description: Control how player settings are saved, autosaved, and recovered if a save file breaks.
 ---
 
-Godeco Settings reads and writes the `GodecoSettingsConfig.save_path` with `ConfigFile`. Section paths form ConfigFile sections, and setting IDs form keys.
+## How values are saved
 
-For `gameplay.screen_shake.enabled`, for example, a saved file contains the equivalent of:
+Players expect their volume, graphics, and control choices to still be there the next time they launch your game. Godeco Settings saves and loads player choices in a standard Godot `ConfigFile` at `GodecoSettingsConfig.save_path` (default: `user://settings.cfg`).
+
+Each setting's section path becomes the `[section]` header in the file, and its short ID becomes the key. For example, `gameplay.screen_shake.enabled` is saved like this:
 
 ```ini
 [gameplay.screen_shake]
 enabled=true
 ```
 
-## Defaults and sparse storage
+## Defaults and what gets saved
 
-Missing save files, missing keys, and invalid stored values use developer defaults. Option choices are stored by stable choice ID instead of integer index. Keybind settings store only overridden events.
+If the save file does not exist yet—or if a single key is missing or contains an invalid value—the addon safely falls back to the setting's `default_value`.
 
-Changing an ID or path creates a new storage key. Old values remain in the file and are not migrated.
+- Dropdown options (`GodecoOptionSetting` and `GodecoFPSSetting`) save the choice's stable `id` rather than its list index.
+- Keybind settings (`GodecoKeybindSetting`) only write bindings that the player actually changed; untouched actions stay out of the save file.
+- If you rename a section or setting ID later, the new path starts at its default value. Any value saved under the old path is left alone in the file.
 
 > [!NOTE]
-> Runtime `is_default()` compares the current value with the developer default. It does not indicate whether that value has been saved.
+> Calling `is_default()` checks whether a setting currently matches your `default_value`. It does not tell you whether the value has been written to disk yet.
 
-## Autosave
+## Manual saving and autosave
 
-`auto_save` is false by default. With it disabled, call `save()` or `flush()` explicitly.
+`auto_save` is off (`false`) by default so you decide when disk writes happen. When `auto_save` is off, call `save()` or `flush()` from your code:
 
 ```gdscript
 var error: Error = GodecoSettings.save()
@@ -35,30 +39,33 @@ if flush_error != OK:
     push_error("Could not flush settings: %d" % flush_error)
 ```
 
-- `save()` always attempts a write and returns an `Error`.
-- `flush()` writes only if the controller is dirty.
-- `auto_save_delay` defaults to `0.2` seconds and coalesces rapid edits.
-- At scene exit, the controller flushes only if `auto_save` is enabled.
+| Method or setting | What it does |
+| --- | --- |
+| `GodecoSettings.save()` | Always writes the config file to disk right away and returns an `Error`. |
+| `GodecoSettings.flush()` | Writes to disk only if there are unsaved changes. |
+| `auto_save = true` | Saves automatically after changes and flushes any unsaved changes when the game closes. |
+| `auto_save_delay` (`0.2` s default) | Waits briefly after each change so rapid edits (like dragging a volume slider) combine into a single disk write. |
 
-`begin_batch()` and `end_batch()` can coalesce storage scheduling for bulk edits. Sessions use batching internally when applying.
+If your script updates many settings at once while `auto_save` is on, wrap the edits in `GodecoSettings.begin_batch()` and `GodecoSettings.end_batch()` so they trigger one save at the end instead of several. Editing sessions already do this automatically when you call `apply()`.
 
-## Save failures
+## Errors and broken files
 
-Connect to `GodecoSettings.save_failed` to handle manual or automatic failures:
+Connect to `GodecoSettings.save_failed` if you want to show a warning or log an error whenever a manual or automatic save fails:
 
 ```gdscript
-GodecoSettings.save_failed.connect(_on_save_failed)
+func _ready() -> void:
+    GodecoSettings.save_failed.connect(_on_save_failed)
 
 func _on_save_failed(error: Error) -> void:
     push_error("Settings save failed: %d" % error)
 ```
 
-Failed writes do not clear pending dirty changes. A later `save()` can retry; `flush()` retries only when changes are dirty. In an editing session, a failed `apply()` restores active values and preserves the draft.
+If a save fails, the pending changes stay marked as unsaved so a later `save()` or `flush()` can try again. Inside a `GodecoSettingsSession`, a failed `apply()` restores the previous active values and keeps the player's draft intact so they can retry.
 
-If an existing save file cannot be read, the addon uses defaults and backs up the original using `.backup`, with a numeric suffix for later backups. Backup failure blocks replacement until it can be retried.
+If an existing save file is corrupted or cannot be read, the addon loads your default values and backs up the broken file next to it with a `.backup` suffix (adding a number if an earlier backup already exists) before writing a fresh file. If creating the backup fails, saving is paused until the backup can succeed.
 
 > [!CAUTION]
-> For selected-scene or selected-resource exports, include the configured settings resource and any resource dependencies in the export preset.
+> When exporting with **Export selected scenes** or **Export selected resources**, remember to include your `GodecoSettingsConfig` file (such as `res://godeco_settings.config.tres`) and any resource files it references in your export preset.
 
 > [!WARNING]
-> The addon does not create a project-owned schema automatically. A missing configured resource falls back to a resource containing no settings.
+> The addon does not create `res://godeco_settings.config.tres` automatically. If that file is missing, your game falls back to an empty config with no settings.

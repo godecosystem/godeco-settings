@@ -1,38 +1,42 @@
 ---
-title: Settings Schema
-description: Define sections, settings, paths, and persistence configuration.
+title: Settings Config
+description: Organize your game's sections, settings, paths, and save options in a config resource.
 ---
 
-`GodecoSettingsConfig` is the project-owned resource that describes the settings registry.
+## Configuration resource
 
-| Field | Type | Default | Purpose |
+Before your game can read or save options, it needs a list of what those options are and where to store them. A `GodecoSettingsConfig` resource holds that whole setup in one place: your save file path, autosave settings, ordered sections, and any optional setting generators.
+
+| Field | Type | Default | What it does |
 | --- | --- | --- | --- |
-| `save_path` | `String` | `user://settings.cfg` | ConfigFile destination |
-| `auto_save` | `bool` | `false` | Save after runtime changes |
-| `auto_save_delay` | `float` | `0.2` | Seconds to coalesce autosave writes |
-| `sections` | `Array[GodecoSettingsSection]` | `[]` | Ordered top-level categories |
-| `providers` | `Array[GodecoSettingsProvider]` | `[]` | Optional generated definitions |
+| `save_path` | `String` | `user://settings.cfg` | Where player choices are saved in a Godot config file |
+| `auto_save` | `bool` | `false` | Saves automatically whenever a setting changes |
+| `auto_save_delay` | `float` | `0.2` | Seconds to wait before saving so rapid edits (like dragging a slider) write to disk once |
+| `sections` | `Array[GodecoSettingsSection]` | `[]` | Top-level categories in the order you want them listed |
+| `providers` | `Array[GodecoSettingsProvider]` | `[]` | Optional generators that create settings automatically, such as Input Map keybinds |
 
-The plugin reads the resource path from `godecosystem/settings/config_path`. Its default is `res://godeco_settings.config.tres`. If that setting is absent, the plugin also recognizes the legacy `god_settings/config_path`; the new setting wins when both exist.
+When the game starts, the plugin loads the config file set in **Project Settings** under `godecosystem/settings/config_path` (default: `res://godeco_settings.config.tres`). If that setting is not present, it also checks the older `god_settings/config_path` setting; when both exist, `godecosystem/settings/config_path` wins.
 
 > [!WARNING]
-> If the configured resource is missing, the addon warns and loads `res://addons/godeco_settings/default.config.tres`, which has no settings.
+> If the file at `godecosystem/settings/config_path` is missing, the addon logs a warning and falls back to `res://addons/godeco_settings/default.config.tres`, which has no settings.
 
 ## Sections
 
-Create sections and nested sections with `GodecoSettingsSection`.
+Use `GodecoSettingsSection` to group related options into categories such as `gameplay`, `display`, or `audio`. Sections can also contain child sections for sub-groups like `gameplay.screen_shake`.
 
-| Field | Type | Purpose |
+| Field | Type | What it does |
 | --- | --- | --- |
-| `id` | `StringName` | Local key; unique among sibling sections |
-| `display_name` | `String` | Optional label; blank uses the capitalized ID |
-| `description` | `String` | Optional category text |
-| `settings` | `Array[GodecoSetting]` | Ordered settings in this section |
-| `sections` | `Array[GodecoSettingsSection]` | Ordered child sections |
+| `id` | `StringName` | Short internal name; must be unique among sibling sections |
+| `display_name` | `String` | Label shown in menus; if left blank, Godot uses the capitalized `id` |
+| `description` | `String` | Optional helper text for the category |
+| `settings` | `Array[GodecoSetting]` | Settings inside this section, in display order |
+| `sections` | `Array[GodecoSettingsSection]` | Nested child sections, in display order |
 
-IDs must be non-empty. Setting IDs must be unique among siblings; the same local ID may appear under different sections.
+Every section and setting must have a non-empty `id`. Sibling settings in the same section cannot share an `id`, though different sections can both have a setting with the same short name (such as `enabled`).
 
-```gdscript title="Create a nested schema"
+You usually build this structure in the Godot Inspector, or you can assemble it in code like this:
+
+```gdscript
 var config := GodecoSettingsConfig.new()
 
 var gameplay := GodecoSettingsSection.new()
@@ -51,11 +55,11 @@ config.sections.append(gameplay)
 config.save_path = "user://settings.cfg"
 ```
 
-This creates `gameplay.screen_shake.enabled`.
+This creates a setting at the full path `gameplay.screen_shake.enabled`.
 
 ## Paths and order
 
-Paths separate IDs with periods. Escaping is only needed when an ID itself contains a period or backslash.
+Full paths join each section ID and setting ID with periods (`.`). If an ID itself contains a literal period or backslash, escape it with a backslash in the path:
 
 ```gdscript
 GodecoSettings.get_setting(&"controls.aim\\.axis")
@@ -63,7 +67,9 @@ GodecoSettings.get_section(&"gameplay.screen_shake")
 GodecoSettings.get_settings(&"gameplay")
 ```
 
-`get_settings()` includes descendants of the selected section. With no section argument, it returns every setting. Array order determines display order and is retained by the registry.
+- `GodecoSettings.get_settings(&"gameplay")` returns all settings in `gameplay` and its nested subsections in order.
+- Calling `GodecoSettings.get_settings()` with no argument returns every setting in the config.
+- The order of your `sections` and `settings` arrays controls the order returned by `get_sections()` and `get_settings()`, so arranging items in the Inspector sets your menu order too.
 
 > [!NOTE]
-> Runtime IDs and paths cannot be changed after registration. Changing a setting or section key changes its full path; values under the old key remain untouched.
+> Once settings are loaded when the game starts, their IDs and full paths are locked. If you rename a section or setting ID later, it becomes a new path with its default value, and any saved value under the old path stays untouched in the player's config file.
