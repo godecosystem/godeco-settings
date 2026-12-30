@@ -3,11 +3,11 @@ extends SceneTree
 ## Verifies the optional example UI: tab/section generation, reset
 ## buttons, keybind capture dialog, and the save-location/close signal delegation.
 const SETTINGS_SCRIPT: Script = preload("res://addons/godeco_settings/scripts/core/settings.gd")
-const DEMO_SCENE: PackedScene = preload("res://addons/godeco_settings/examples/ui/settings_demo.tscn")
-const DEMO_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco_settings/examples/ui/demo_config.tres")
-const SHOWCASE_SCENE: PackedScene = preload("res://addons/godeco_settings/examples/ui/showcase/settings_showcase.tscn")
-const SHOWCASE_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco_settings/examples/ui/showcase/showcase_config.tres")
-const DEMO_AUDIO_SCRIPT = preload("res://addons/godeco_settings/examples/ui/demo_audio.gd")
+const DEMO_SCENE: PackedScene = preload("res://addons/godeco_settings/demo/settings_demo.tscn")
+const DEMO_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco_settings/demo/demo_config.tres")
+const SHOWCASE_SCENE: PackedScene = preload("res://addons/godeco_settings/showcase/settings_showcase.tscn")
+const SHOWCASE_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco_settings/showcase/showcase_config.tres")
+const DEMO_AUDIO_SCRIPT = preload("res://addons/godeco_settings/demo/demo_audio.gd")
 const SAVE_PATH: String = "user://god-settings-ui-probe.cfg"
 const ACTIONS: Dictionary[StringName, Key] = {
 	&"god_settings_demo_move_left": KEY_A,

@@ -1,7 +1,7 @@
 extends Control
 
 const SETTINGS_SCRIPT: Script = preload("res://addons/godeco_settings/scripts/core/settings.gd")
-const SHOWCASE_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco_settings/examples/ui/showcase/showcase_config.tres")
+const SHOWCASE_CONFIG: GodecoSettingsConfig = preload("res://addons/godeco_settings/showcase/showcase_config.tres")
 const SHOWCASE_ACTION: StringName = &"god_settings_showcase_action"
 
 var _created_action: bool = false
